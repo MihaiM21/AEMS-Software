@@ -178,6 +178,7 @@ function formatPage(page: AppPage): string {
 
 function App() {
   const [connectionType, setConnectionType] = useState<ConnectionType | null>(null);
+  const [isTestMode, setIsTestMode] = useState(false);
   const [ports, setPorts] = useState<SerialPortEntry[]>([]);
   const [selectedPort, setSelectedPort] = useState("");
   const [baudRate, setBaudRate] = useState("115200");
@@ -194,6 +195,7 @@ function App() {
   const [autoBalance, setAutoBalance] = useState(true);
 
   const wiredSelected = connectionType === "wired";
+  const dashboardVisible = isConnected || isTestMode;
 
   const canConnect = useMemo(
     () => wiredSelected && selectedPort.length > 0 && !isConnected,
@@ -385,6 +387,12 @@ function App() {
   };
 
   const disconnectPort = async () => {
+    if (isTestMode) {
+      setIsTestMode(false);
+      setStatusMessage("Test mode ended");
+      return;
+    }
+
     try {
       await invoke("disconnect_serial_port");
       setIsConnected(false);
@@ -420,8 +428,8 @@ function App() {
   }, [isConnected, pollIntervalMs]);
 
   return (
-    <main className="w-full h-screen bg-[radial-gradient(circle_at_top_left,#20293a_0%,#111318_45%,#090a0d_100%)] text-white overflow-auto">
-      {!isConnected && (
+    <main className="w-full h-screen bg-[radial-gradient(circle_at_top_left,#090a0d_0%,#111318_45%,#090a0d_100%)] text-white overflow-auto">
+      {!dashboardVisible && (
         <div className="min-h-screen flex items-center justify-center p-6">
           <div className="flex flex-col items-center gap-12 animate-fadeIn">
             <header className="flex flex-col items-center text-center">
@@ -443,7 +451,7 @@ function App() {
                 type="button"
                 onClick={() => setConnectionType("wired")}
                 className={`w-[240px] px-6 py-3 bg-transparent border rounded-lg text-[0.95rem] font-medium cursor-pointer transition-all duration-200 hover:bg-white/5 hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(0,0,0,0.5)] active:translate-y-0 ${
-                  wiredSelected ? "border-cyan-300/60 text-cyan-100" : "border-white/10 text-white"
+                  wiredSelected ? "border-lime-300/60 text-lime-100" : "border-white/10 text-white"
                 }`}
               >
                 Wired connection
@@ -453,16 +461,26 @@ function App() {
                 onClick={() => setConnectionType("wireless")}
                 className={`w-[240px] px-6 py-3 bg-transparent border rounded-lg text-[0.95rem] font-medium cursor-pointer transition-all duration-200 hover:text-white hover:border-white/20 hover:bg-white/5 hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(0,0,0,0.5)] active:translate-y-0 ${
                   connectionType === "wireless"
-                    ? "border-cyan-300/60 text-cyan-100"
+                    ? "border-lime-300/60 text-lime-100"
                     : "border-white/5 text-gray-400"
                 }`}
               >
                 Wireless connection
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsTestMode(true);
+                  setStatusMessage("Test mode active");
+                }}
+                className="w-[240px] px-6 py-3 bg-lime-300/10 border border-lime-300/40 rounded-lg text-[0.95rem] font-medium cursor-pointer transition-all duration-200 hover:bg-lime-300/20 hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(0,0,0,0.5)] active:translate-y-0 text-lime-100"
+              >
+                Test Mode
+              </button>
             </div>
 
             {wiredSelected && (
-              <section className="w-full max-w-[620px] p-4 rounded-2xl border border-cyan-300/20 bg-[#0d121d]/80 backdrop-blur-md flex flex-col gap-3 shadow-[0_15px_40px_rgba(3,10,18,0.45)]">
+              <section className="w-full max-w-[620px] p-4 rounded-2xl border border-lime-300/20 bg-[#0d121d]/80 backdrop-blur-md flex flex-col gap-3 shadow-[0_15px_40px_rgba(3,10,18,0.45)]">
                 <div className="flex flex-row gap-2 items-center flex-wrap">
                   <select
                     value={selectedPort}
@@ -512,25 +530,25 @@ function App() {
         </div>
       )}
 
-      {isConnected && (
+      {dashboardVisible && (
         <section className="min-h-screen p-5 md:p-10 animate-fadeIn relative overflow-hidden">
-          <div className="pointer-events-none absolute -top-28 -left-24 w-[320px] h-[320px] rounded-full bg-cyan-500/10 blur-[90px]" />
+          <div className="pointer-events-none absolute -top-28 -left-24 w-[320px] h-[320px] rounded-full bg-lime-500/10 blur-[90px]" />
           <div className="pointer-events-none absolute bottom-6 right-8 w-[280px] h-[280px] rounded-full bg-sky-400/8 blur-[90px]" />
 
           <div className="relative max-w-[1360px] mx-auto flex flex-col gap-5">
-            <header className="rounded-[28px] border border-cyan-300/20 bg-[linear-gradient(140deg,rgba(16,24,38,0.95)_0%,rgba(12,16,24,0.9)_55%,rgba(10,12,18,0.92)_100%)] backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.35)] p-5 md:p-7 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+            <header className="rounded-[28px] border border-lime-300/20 bg-[linear-gradient(140deg,rgba(16,24,38,0.95)_0%,rgba(12,16,24,0.9)_55%,rgba(10,12,18,0.92)_100%)] backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.35)] p-5 md:p-7 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.22em] text-cyan-200/75 m-0">Operations Center</p>
+                <p className="text-[11px] uppercase tracking-[0.22em] text-lime-200/75 m-0">Operations Center</p>
                 <h2 className="text-2xl md:text-[2.15rem] font-semibold m-0 mt-1 text-[#eef6ff]">6S High-Performance Pack Dashboard</h2>
-                <p className="text-sm text-slate-300 m-0 mt-2">Live stream: {selectedPort} at {baudRate} baud</p>
+                <p className="text-sm text-slate-300 m-0 mt-2">Live stream: {isTestMode ? "TEST MODE" : selectedPort} at {baudRate} baud</p>
                 <p className="text-xs text-slate-500 m-0 mt-1">Active mode: {formatMode(activeMode)}</p>
               </div>
 
               <div className="flex items-center gap-3 flex-wrap">
                 <span className="inline-flex items-center px-3 py-1 rounded-full border border-emerald-300/35 bg-emerald-400/10 text-emerald-200 text-sm">
-                  Online · {formatMode(activeMode)}
+                  {isTestMode ? "Test Mode" : "Online"} · {formatMode(activeMode)}
                 </span>
-                <span className="inline-flex items-center px-3 py-1 rounded-full border border-cyan-200/20 text-slate-200 text-sm bg-cyan-300/[0.04]">
+                <span className="inline-flex items-center px-3 py-1 rounded-full border border-lime-200/20 text-slate-200 text-sm bg-lime-300/[0.04]">
                   Runtime Est. {Math.min(runtimeMin, 999).toFixed(0)} min
                 </span>
                 <button
@@ -538,13 +556,13 @@ function App() {
                   onClick={disconnectPort}
                   className="px-4 py-2 rounded-xl border border-white/20 text-slate-200 hover:bg-white/10"
                 >
-                  Disconnect
+                  {isTestMode ? "Exit Test Mode" : "Disconnect"}
                 </button>
               </div>
             </header>
 
             <section className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4 items-start">
-              <aside className="sticky top-6 rounded-2xl border border-cyan-200/15 bg-[#0e1420]/90 backdrop-blur-md p-3 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
+              <aside className="sticky top-6 rounded-2xl border border-lime-200/15 bg-[#0e1420]/90 backdrop-blur-md p-3 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
                 <p className="m-0 px-2 text-[11px] uppercase tracking-[0.2em] text-slate-500">Navigation</p>
                 <div className="mt-2 space-y-2">
                   {pageTabs.map((tab) => {
@@ -556,7 +574,7 @@ function App() {
                         onClick={() => setActivePage(tab)}
                         className={`w-full text-left px-3 py-2.5 rounded-xl border text-sm tracking-wide transition-colors ${
                           active
-                            ? "border-cyan-100/90 bg-gradient-to-r from-cyan-100 to-slate-100 text-slate-900"
+                            ? "border-lime-100/90 bg-gradient-to-r from-lime-100 to-slate-100 text-slate-900"
                             : "border-white/10 text-slate-300 hover:bg-white/8"
                         }`}
                       >
@@ -577,7 +595,7 @@ function App() {
                         onClick={() => setActiveMode(mode)}
                         className={`w-full text-left rounded-xl px-3 py-2.5 border transition-colors ${
                           isActive
-                            ? "border-cyan-100/90 bg-gradient-to-r from-cyan-100 to-slate-100 text-slate-900"
+                            ? "border-lime-100/90 bg-gradient-to-r from-lime-100 to-slate-100 text-slate-900"
                             : "border-white/10 bg-transparent text-slate-300 hover:bg-white/8"
                         }`}
                       >
@@ -587,8 +605,8 @@ function App() {
                   })}
                 </div>
 
-                <div className="mt-3 p-3 rounded-xl border border-cyan-200/10 bg-cyan-200/[0.03] text-xs text-slate-400">
-                  <p className="m-0 text-cyan-100">{formatMode(activeMode)} focus</p>
+                <div className="mt-3 p-3 rounded-xl border border-lime-200/10 bg-lime-200/[0.03] text-xs text-slate-400">
+                  <p className="m-0 text-lime-100">{formatMode(activeMode)} focus</p>
                   <p className="m-0 mt-1">{modeProfile.focus}</p>
                   <p className="m-0 mt-2 text-slate-500">{modeProfile.description}</p>
                 </div>
@@ -597,7 +615,7 @@ function App() {
               <div className="space-y-4">
             {activePage === "OVERVIEW" && (
               <>
-                <section className="rounded-2xl border border-cyan-200/15 bg-[#0f1624]/92 backdrop-blur-md p-4 md:p-5 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
+                <section className="rounded-2xl border border-lime-200/15 bg-[#0f1624]/92 backdrop-blur-md p-4 md:p-5 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
                   <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-x-4 gap-y-3 text-sm">
                     <div>
                       <p className="m-0 text-[11px] uppercase tracking-wide text-slate-500">Pack Power</p>
@@ -635,14 +653,14 @@ function App() {
 
                   <div className="mt-4 h-1.5 rounded-full bg-slate-800 overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-cyan-100 via-sky-200 to-blue-300"
+                      className="h-full bg-gradient-to-r from-lime-100 via-sky-200 to-blue-300"
                       style={{ width: `${Math.min(100, (telemetry.packPowerKw / modeProfile.targetPowerKw) * 100)}%` }}
                     />
                   </div>
 
                   <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2 text-xs text-slate-400">
                     {modeInsightRows.map((row, index) => (
-                      <div key={row.label} className={`border border-white/10 rounded-lg px-3 py-2 ${index === 1 ? "bg-cyan-300/[0.06]" : "bg-black/15"}`}>
+                      <div key={row.label} className={`border border-white/10 rounded-lg px-3 py-2 ${index === 1 ? "bg-lime-300/[0.06]" : "bg-black/15"}`}>
                         <p className="m-0 text-slate-500 uppercase tracking-wide">{row.label}</p>
                         <p className="m-0 mt-1 text-slate-200">{row.value}</p>
                       </div>
@@ -651,7 +669,7 @@ function App() {
                 </section>
 
                 <section className="grid grid-cols-1 xl:grid-cols-[2.1fr_1fr] gap-4">
-                  <div className="rounded-2xl border border-cyan-200/15 bg-[#0f1624]/92 p-4 md:p-5 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
+                  <div className="rounded-2xl border border-lime-200/15 bg-[#0f1624]/92 p-4 md:p-5 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
                     <div className="flex items-end justify-between gap-4">
                       <div>
                         <h3 className="m-0 text-lg font-semibold text-slate-100">High-Power Timeline</h3>
@@ -665,12 +683,12 @@ function App() {
                     </svg>
 
                     <div className="mt-3 flex items-center gap-5 text-xs text-slate-400">
-                      <span className="inline-flex items-center gap-2"><span className="w-5 h-[2px] bg-cyan-200" /> Pack Power (kW)</span>
+                      <span className="inline-flex items-center gap-2"><span className="w-5 h-[2px] bg-lime-200" /> Pack Power (kW)</span>
                       <span className="inline-flex items-center gap-2"><span className="w-5 h-[2px] bg-slate-400" /> Pack Current (A)</span>
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-cyan-200/15 bg-[#0f1624]/92 p-4 md:p-5 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
+                  <div className="rounded-2xl border border-lime-200/15 bg-[#0f1624]/92 p-4 md:p-5 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
                     <h3 className="m-0 text-lg font-semibold text-slate-100">SOC and Thermal</h3>
                     <p className="m-0 mt-1 text-sm text-slate-400">Charge trajectory and thermal exposure</p>
 
@@ -690,7 +708,7 @@ function App() {
                 </section>
 
                 <section className="grid grid-cols-1 lg:grid-cols-[1.7fr_1fr] gap-4">
-                  <div className="rounded-2xl border border-cyan-200/15 bg-[#0f1624]/92 p-4 md:p-5 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
+                  <div className="rounded-2xl border border-lime-200/15 bg-[#0f1624]/92 p-4 md:p-5 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
                     <h3 className="m-0 text-lg font-semibold text-slate-100">6S Cell Voltage Matrix</h3>
                     <p className="m-0 mt-1 text-sm text-slate-400">Per-cell voltage bars tuned for performance pack balancing</p>
 
@@ -704,7 +722,7 @@ function App() {
                               <span className="text-slate-400">{cellVoltage.toFixed(3)} V</span>
                             </div>
                             <div className="mt-1 h-2 rounded-full bg-slate-800 overflow-hidden">
-                              <div className="h-full bg-gradient-to-r from-cyan-100 to-sky-200" style={{ width: `${normalized}%` }} />
+                              <div className="h-full bg-gradient-to-r from-lime-100 to-sky-200" style={{ width: `${normalized}%` }} />
                             </div>
                           </div>
                         );
@@ -712,7 +730,7 @@ function App() {
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-cyan-200/15 bg-[#0f1624]/92 p-4 md:p-5 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
+                  <div className="rounded-2xl border border-lime-200/15 bg-[#0f1624]/92 p-4 md:p-5 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
                     <h3 className="m-0 text-lg font-semibold text-slate-100">Safety Flags</h3>
                     <div className="mt-4 divide-y divide-white/10 border border-white/10 rounded-xl overflow-hidden bg-black/20">
                       {safetyFlags.map((flag) => (
@@ -738,7 +756,7 @@ function App() {
 
             {activePage === "SETTINGS" && (
               <section className="grid grid-cols-1 xl:grid-cols-[1.3fr_1fr] gap-4">
-                <div className="rounded-2xl border border-cyan-200/15 bg-[#0f1624]/92 p-5 md:p-6 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
+                <div className="rounded-2xl border border-lime-200/15 bg-[#0f1624]/92 p-5 md:p-6 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
                   <h3 className="m-0 text-xl font-semibold text-slate-100">Configuration</h3>
                   <p className="m-0 mt-1 text-sm text-slate-400">Tune pack profile, telemetry cadence, and automated behavior.</p>
 
@@ -802,13 +820,13 @@ function App() {
                       type="checkbox"
                       checked={autoBalance}
                       onChange={(event) => setAutoBalance(event.target.checked)}
-                      className="accent-cyan-300"
+                      className="accent-lime-300"
                     />
                     Auto balance when delta exceeds target
                   </label>
                 </div>
 
-                <div className="rounded-2xl border border-cyan-200/15 bg-[#0f1624]/92 p-5 md:p-6 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
+                <div className="rounded-2xl border border-lime-200/15 bg-[#0f1624]/92 p-5 md:p-6 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
                   <h3 className="m-0 text-xl font-semibold text-slate-100">Settings Preview</h3>
                   <div className="mt-4 space-y-3 text-sm text-slate-300">
                     <p className="m-0">Nominal Energy: {NOMINAL_ENERGY_WH.toFixed(1)} Wh</p>
@@ -831,7 +849,7 @@ function App() {
 
             {activePage === "PRODUCT" && (
               <section className="grid grid-cols-1 xl:grid-cols-[1.4fr_1fr] gap-4">
-                <div className="rounded-2xl border border-cyan-200/15 bg-[#0f1624]/92 p-5 md:p-6 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
+                <div className="rounded-2xl border border-lime-200/15 bg-[#0f1624]/92 p-5 md:p-6 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
                   <h3 className="m-0 text-xl font-semibold text-slate-100">Product Overview</h3>
                   <p className="m-0 mt-2 text-sm text-slate-400">AEMS 6S platform for high-performance packs, mobility systems, and compact energy modules.</p>
 
@@ -855,7 +873,7 @@ function App() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-cyan-200/15 bg-[#0f1624]/92 p-5 md:p-6 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
+                <div className="rounded-2xl border border-lime-200/15 bg-[#0f1624]/92 p-5 md:p-6 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
                   <h3 className="m-0 text-xl font-semibold text-slate-100">Specification Sheet</h3>
                   <div className="mt-4 divide-y divide-white/10 border border-white/10 rounded-xl overflow-hidden text-sm">
                     <div className="px-3 py-2 flex justify-between"><span className="text-slate-400">Series Cells</span><span className="text-slate-200">6S</span></div>
@@ -870,7 +888,7 @@ function App() {
 
             {activePage === "SYSTEM" && (
               <section className="grid grid-cols-1 xl:grid-cols-[1.15fr_1fr] gap-4">
-                <div className="rounded-2xl border border-cyan-200/15 bg-[#0f1624]/92 p-5 md:p-6 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
+                <div className="rounded-2xl border border-lime-200/15 bg-[#0f1624]/92 p-5 md:p-6 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
                   <h3 className="m-0 text-xl font-semibold text-slate-100">System and Connection Info</h3>
                   <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                     <div className="rounded-xl border border-white/10 bg-black/20 p-3">
@@ -892,7 +910,7 @@ function App() {
                   </div>
                 </div>
 
-                <article className="rounded-2xl border border-cyan-200/15 bg-[#0f1624]/92 p-5 md:p-6 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
+                <article className="rounded-2xl border border-lime-200/15 bg-[#0f1624]/92 p-5 md:p-6 shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
                   <div className="flex items-center justify-between">
                     <h3 className="m-0 text-lg font-semibold text-slate-100">Serial Event Stream</h3>
                     <button
